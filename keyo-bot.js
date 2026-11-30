@@ -113,6 +113,13 @@ const _COORDENADORES = {
   aniversario:    { nome: 'Nina',    ela: true,  cargo: 'nossa coordenadora de festas', setor: 'Aniversários e festas' },
 };
 const _RE_COORDENADOR = /\b(eduarda|davi|clara|j[uú]lia|nina|coordenador|coordenadora|e-?mail|email)\b/i;
+// [30/11/2026] Pergunta geral "como funciona" feita antes/junto do nome: guarda
+// para responder (e mandar o video) logo depois de pegar o nome.
+const _RE_COMO_FUNCIONA = /como (e que )?funciona|o que (e|eh) (um |o |uma )?escape|como (e|eh) o jogo|como (se )?joga|nunca joguei|primeira vez (que )?(vou )?jog/;
+function _ehComoFunciona(texto) {
+  const t = String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return _RE_COMO_FUNCIONA.test(t);
+}
 // Expediente do escritorio: segunda a sexta, 8h as 18h (Bahia). Sabado,
 // domingo e feriado o escritorio nao trabalha (decisao do Tiago, 20/11/2026).
 // Feriados: nacionais fixos, Carnaval (seg e ter), Sexta-feira Santa, Corpus
@@ -1645,7 +1652,7 @@ async function processarMensagem(tel, texto) {
     sessao.nomeStatus = 'aguardando';
     // [20/11/2026] Primeira mensagem ja perguntando por um coordenador: guarda
     // para atender logo depois de pegar o nome.
-    if (_RE_COORDENADOR.test(String(texto))) sessao.pedidoInicial = String(texto).slice(0, 300);
+    if (_RE_COORDENADOR.test(String(texto)) || _ehComoFunciona(texto)) sessao.pedidoInicial = String(texto).slice(0, 300);
     await enviarMensagem(tel, _MSG_APRESENTACAO);
     console.info(`[KEYO] 👋 Apresentação enviada para ${tel}`);
     return;
@@ -1653,7 +1660,14 @@ async function processarMensagem(tel, texto) {
 
   // Esperando o nome
   if (sessao.nomeStatus === 'aguardando') {
-    const nome = _extrairNome(texto);
+    // [30/11/2026] Pergunta "como funciona" junto do nome: guarda para responder depois
+    if (_ehComoFunciona(texto)) sessao.pedidoInicial = String(texto).slice(0, 300);
+    let nome = _extrairNome(texto);
+    // [30/11/2026] "Leticia Neres, estou interessada em..." -> nome antes da virgula/ponto
+    if (!nome) {
+      const trecho = String(texto).split(/[,.;!?\n]| - /)[0].trim();
+      if (trecho && trecho !== String(texto).trim() && trecho.split(/\s+/).length <= 3) nome = _extrairNome(trecho);
+    }
     if (!nome) {
       await enviarMensagem(tel, _MSG_NOME_INVALIDO);
       return;
@@ -1665,6 +1679,16 @@ async function processarMensagem(tel, texto) {
     // [20/11/2026] Duvidas nao exigem aceite: vai direto ao menu. O aceite LGPD
     // so e pedido quando o cliente quer orcamento (festa, empresa, parceria).
     sessao.lgpdStatus = 'livre';
+    if (sessao.pedidoInicial && _ehComoFunciona(sessao.pedidoInicial) && !_RE_COORDENADOR.test(sessao.pedidoInicial)) {
+      // [30/11/2026] Cumprimenta, depois a IA responde (e envia o video "como funciona")
+      const pedido = sessao.pedidoInicial;
+      sessao.pedidoInicial = null;
+      await enviarMensagem(tel, `Prazer, ${nome}! 😊`);
+      const resp = await _pensarEResponder(`[Mensagem que o cliente mandou antes de dizer o nome:] ${pedido}`, sessao);
+      if (resp) await enviarMensagem(tel, resp);
+      console.info(`[KEYO] 🎬 ${tel} perguntou como funciona logo no início`);
+      return;
+    }
     if (sessao.pedidoInicial) {
       const pedido = sessao.pedidoInicial;
       sessao.pedidoInicial = null;
