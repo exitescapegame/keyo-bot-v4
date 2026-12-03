@@ -113,20 +113,6 @@ const _COORDENADORES = {
   aniversario:    { nome: 'Nina',    ela: true,  cargo: 'nossa coordenadora de festas', setor: 'Aniversários e festas' },
 };
 const _RE_COORDENADOR = /\b(eduarda|davi|clara|j[uú]lia|nina|coordenador|coordenadora|e-?mail|email)\b/i;
-
-// [03/12/2026] Jogo de rua: o botão AJUDA do app abre o WhatsApp com
-// "Estou jogando <jogo> (código XXXX, página N) e preciso de ajuda: ..."
-const _RE_JOGO_RUA = /estou jogando\s+(.+?)\s*\(\s*c[oó]digo\s+([A-Z0-9-]+)\s*,\s*p[aá]gina\s+(\d+)\s*\)/i;
-function _lerJogoRua(texto) {
-  const t = String(texto || '');
-  const m = t.match(_RE_JOGO_RUA);
-  if (!m) return null;
-  const resto = (t.split(/preciso de ajuda\s*:?/i)[1] || '').trim();
-  return { jogo: m[1].trim(), codigo: m[2].toUpperCase(), pagina: m[3], resto };
-}
-function _msgJogoRua(j, nome) {
-  return `${nome ? `Prazer, ${nome}! ` : ''}Vi que vocês estão jogando *${j.jogo}* (página ${j.pagina}). 🧭\n\nO que aconteceu? Travaram num enigma ou alguma coisa no celular não funcionou (localização, câmera, som ou QR code)?`;
-}
 // [30/11/2026] Pergunta geral "como funciona" feita antes/junto do nome: guarda
 // para responder (e mandar o video) logo depois de pegar o nome.
 const _RE_COMO_FUNCIONA = /como (e que )?funciona|o que (e|eh) (um |o |uma )?escape|como (e|eh) o jogo|como (se )?joga|nunca joguei|primeira vez (que )?(vou )?jog/;
@@ -1181,22 +1167,6 @@ async function _pensarEResponder(mensagemUsuario, sessao) {
   systemPrompt += sessao.lgpdStatus === 'aceito'
     ? '\n\n🔒 STATUS: o cliente JÁ aceitou anotar os dados. Pode coletar os dados dos setores 2, 3 e 4.'
     : '\n\n🔒 STATUS: o cliente AINDA NÃO aceitou anotar dados. Para dúvidas, responda normalmente. Antes de coletar QUALQUER dado nos setores 2, 3 ou 4, chame *pedir_aceite* (e não escreva mais nada nessa resposta).';
-  if (sessao.jogoRua) {
-    const j = sessao.jogoRua;
-    systemPrompt += `
-
-━━━━━━━━━━━━━━━━━━━━━━━━
-🧭 ATENDIMENTO DO JOGO DE RUA (em teste): este cliente está jogando "${j.jogo}" no celular, código da partida ${j.codigo}, página ${j.pagina}.
-- Nunca dê a resposta de um enigma, nem pistas que levem a ela. Para enigma, oriente a usar o botão *DICA* do próprio jogo (as dicas vêm por partes, uma para cada papel, e descontam pontos).
-- Localização (GPS) não confirma a chegada: tocar em "Cheguei ao ponto (sem GPS)".
-- Câmera, microfone, vibração ou leitura de placa não funcionam: tocar em "Não consigo usar este recurso".
-- Outro celular não consegue ler o QR code: tocar em "Digite o código" e digitar o código que aparece no celular do Capitão.
-- Som não toca: tirar o celular do silencioso, aumentar o volume e tocar de novo.
-- Tela travou ou fechou: abrir o mesmo link de novo; o jogo guarda onde a equipe parou.
-- Segurança sempre em primeiro lugar: ninguém se aproxima da borda do lago; emergência: SAMU 192, Bombeiros 193, PM 190.
-- Se nada disso resolver, ou se for reclamação ou pagamento, chame *escalar_humano* informando o jogo, o código ${j.codigo} e a página ${j.pagina}.
-- Não ofereça o menu das lojas nem fale de salas, preços ou horários das lojas, a menos que o cliente pergunte. Não invente nada sobre o jogo.`;
-  }
   if (sessao.aguardaHumano) {
     systemPrompt += `
 
@@ -1683,7 +1653,6 @@ async function processarMensagem(tel, texto) {
     // [20/11/2026] Primeira mensagem ja perguntando por um coordenador: guarda
     // para atender logo depois de pegar o nome.
     if (_RE_COORDENADOR.test(String(texto)) || _ehComoFunciona(texto)) sessao.pedidoInicial = String(texto).slice(0, 300);
-    { const j = _lerJogoRua(texto); if (j) { sessao.jogoRua = j; sessao.pedidoInicial = null; } }
     await enviarMensagem(tel, _MSG_APRESENTACAO);
     console.info(`[KEYO] 👋 Apresentação enviada para ${tel}`);
     return;
@@ -1710,22 +1679,6 @@ async function processarMensagem(tel, texto) {
     // [20/11/2026] Duvidas nao exigem aceite: vai direto ao menu. O aceite LGPD
     // so e pedido quando o cliente quer orcamento (festa, empresa, parceria).
     sessao.lgpdStatus = 'livre';
-    if (sessao.jogoRua) {
-      // [03/12/2026] Veio do botão AJUDA do jogo de rua: atende o jogo, sem menu das lojas
-      const j = sessao.jogoRua;
-      sessao.menuNivel = null;
-      if (j.resto) {
-        await enviarMensagem(tel, `Prazer, ${nome}! 😊`);
-        const resp = await _pensarEResponder(`[Mensagem que o jogador mandou antes de dizer o nome:] ${j.resto}`, sessao);
-        if (resp) await enviarMensagem(tel, resp);
-      } else {
-        const msg = _msgJogoRua(j, nome);
-        sessao.historico.push({ role: 'assistant', content: msg });
-        await enviarMensagem(tel, msg);
-      }
-      console.info(`[KEYO] 🧭 ${tel} pediu ajuda no jogo de rua (${j.codigo}, página ${j.pagina})`);
-      return;
-    }
     if (sessao.pedidoInicial && _ehComoFunciona(sessao.pedidoInicial) && !_RE_COORDENADOR.test(sessao.pedidoInicial)) {
       // [30/11/2026] Cumprimenta, depois a IA responde (e envia o video "como funciona")
       const pedido = sessao.pedidoInicial;
@@ -1810,21 +1763,6 @@ async function processarMensagem(tel, texto) {
       sessao.aguardaHumanoDesde = null;
     } else {
       console.info(`[KEYO] ${tel} aguarda humano, respondendo dúvida simples: "${texto.slice(0, 60)}"`);
-    }
-  }
-
-  // [03/12/2026] Pedido de ajuda vindo do jogo de rua no meio da conversa
-  { const j = _lerJogoRua(texto);
-    if (j) {
-      sessao.jogoRua = j;
-      sessao.menuNivel = null;
-      if (!j.resto) {
-        const msg = _msgJogoRua(j, null);
-        sessao.historico.push({ role: 'user', content: String(texto).slice(0, 300) });
-        sessao.historico.push({ role: 'assistant', content: msg });
-        await enviarMensagem(tel, msg);
-        return;
-      }
     }
   }
 
