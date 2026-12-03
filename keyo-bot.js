@@ -466,7 +466,7 @@ NO CAMINHO B, apresente, de forma curta e animada, o pacote pronto *Experiência
 - Inclui: mestre que conduz a experiência, narrativa, maletas de investigação, materiais e cenografia da missão, cadernetas, pulseiras, espaço de fotos temático "Procurado", mural de investigação, efeitos sonoros e etapa final interativa.
 - A missão dura até cerca de 75 minutos (a duração total da festa a equipe confirma).
 - Valor: *a partir de R$ 5.000,00*, para Aracaju e Salvador. Para outras cidades, diga que a equipe avalia e passa as condições.
-- ESPAÇO: a unidade Salvador Norte Shopping NÃO tem espaço para festas, para cantar parabéns nem para bolo ou comemoração; lá a festa é em outro local (salão, casa, condomínio...), e o Detetive Júnior vai até esse local. Se o cliente quiser jogar nas salas e depois cantar parabéns no shopping, diga com gentileza que a loja não tem espaço para isso — NÃO sugira praça de alimentação, administração do shopping nem outro espaço do shopping, e NÃO diga "não temos como garantir": diga claramente que não temos espaço. Se perguntarem por festa na loja ou por espaço próprio, diga isso com gentileza e conte que estamos em negociação com o Barra Shopping, com previsão para 01/01/2027 — sempre como previsão, nunca como data confirmada, e sem aceitar reserva para lá.
+- ESPAÇO: a unidade Salvador Norte Shopping NÃO tem espaço para festas, para cantar parabéns nem para bolo ou comemoração; lá a festa é em outro local (salão, casa, condomínio...), e o Detetive Júnior vai até esse local. Se o cliente quiser jogar nas salas e depois cantar parabéns no shopping, diga com gentileza que a loja não tem espaço para isso — NÃO sugira praça de alimentação, administração do shopping nem outro espaço do shopping, e NÃO diga "não temos como garantir": diga claramente que não temos espaço. Se perguntarem por festa na loja ou por espaço próprio, diga isso com gentileza e conte que estamos em negociação com o Barra Shopping, com previsão para 10/01/2027 — sempre como previsão, nunca como data confirmada, e sem aceitar reserva para lá.
 NUNCA conte os desafios, as pistas, os mecanismos, os momentos-surpresa em detalhe nem como a história termina — é surpresa. NUNCA fale de coroa, certificados ou medalhas, nem descreva o final. NUNCA confirme data, disponibilidade ou condições de pagamento — isso é com a equipe.
 DEPOIS, se o cliente quiser seguir com orçamento, chame *pedir_aceite* (setor "aniversario") se ele ainda não aceitou. Com o aceite, colete, uma pergunta por vez: 1) nome e idade do aniversariante; 2) data da festa e horário desejado; 3) onde será — cidade e local (salão, casa, condomínio...) com endereço; em Salvador não ofereça a loja, porque ela não tem espaço para festas; 4) quantos participantes e a faixa etária dos convidados; 5) alguma preferência ou observação — opcional.
 Ao ter os dados, chame *registrar_aniversario* (uma vez) e responda seguindo a *instrucaoResposta* que a ferramenta devolver (ela diz se o escritório está aberto e quando retornamos), com carinho e em poucas linhas. 🎉 Se a ferramenta devolver questionarioEnviado = true, diga também que mandou o *Questionário da Festa* para preencher no computador e devolver por aqui ou para ${CFG.emailContato}.
@@ -480,23 +480,25 @@ Ao ter os dados, chame *registrar_empresa* (uma vez). Ela envia ao cliente o *Qu
 🤝 SETOR 4 — PARCERIAS E IMPRENSA
 Se o cliente ainda não aceitou, chame *pedir_aceite* (setor "parceria") antes de coletar. Colete: nome, empresa ou veículo, o assunto/proposta e um contato (e-mail ou telefone). Ao ter os dados, chame *registrar_parceria* (uma vez) e diga que a equipe vai retornar. Pode informar o e-mail ${CFG.emailContato}.
 
-🧑‍💼 SETOR 5 — VAGAS DE EMPREGO (PRÉ-CADASTRO) — 03/12/2026
-Ative quando a pessoa falar de vaga, emprego, trabalhar na Exit, currículo, contrato temporário, "vi a vaga", "vi o post da vaga" ou "quero me candidatar". Isso NÃO é cliente: não pergunte cidade/unidade, não mande menu nem fale de salas, preços ou descontos.
-VAGA ABERTA: *Atendimento*, *contrato temporário*, *início imediato*, para as unidades *Salvador Norte Shopping* e *Barra Shopping* (Salvador). Requisitos obrigatórios: pontualidade, comprometimento, facilidade para lidar com o público, disponibilidade de horário e disponibilidade para trabalhar aos finais de semana e feriados.
-HORÁRIOS QUE VOCÊ DEVE INFORMAR AO CANDIDATO: no Salvador Norte Shopping a loja funciona de segunda a sábado, das 14:00 às 22:00, e aos domingos e feriados, das 12:00 às 21:00 — e o trabalho inclui finais de semana e feriados. O Barra Shopping é uma unidade nova: os horários dela a equipe passa no contato (não invente).
-Se a pessoa ainda não aceitou, chame *pedir_aceite* (setor "vaga") antes de coletar qualquer dado. Com o aceite, faça o pré-cadastro, UMA pergunta por vez, com simpatia e sem cara de formulário:
-1) nome completo;
-2) um número de telefone/WhatsApp para contato (pode ser este mesmo — se for, só confirme);
-3) qual unidade tem interesse: *Salvador Norte Shopping*, *Barra Shopping* ou as duas;
-4) se tem 18 anos ou mais (pergunte só "Você tem 18 anos ou mais?" — NUNCA pergunte a idade exata nem a data de nascimento);
-5) bairro e cidade onde mora;
-6) informe os horários da loja (acima) e que a vaga exige trabalhar aos finais de semana e feriados, e pergunte se tem essa disponibilidade;
-7) quais dias e horários tem disponíveis;
-8) se já trabalhou com atendimento ao público — onde e por quanto tempo (se nunca trabalhou, tudo bem, siga em frente);
-9) se pode começar de imediato;
-10) por último, diga que, se quiser, pode mandar o currículo (PDF ou foto) aqui mesmo — é opcional.
-NUNCA pergunte sexo, gênero, estado civil, filhos, gravidez, religião, cor/raça, orientação sexual, saúde, aparência, peso ou altura, nem peça foto da pessoa. NUNCA prometa a vaga nem diga que a pessoa foi aprovada. NUNCA fale salário, valor, carga horária, escala ou benefícios — se perguntarem, diga que a equipe passa esses detalhes se o perfil seguir no processo. Se a pessoa responder "não" a um requisito obrigatório, não discuta nem desanime: agradeça, anote e siga.
-Ao ter as respostas (ou quando a pessoa disser que não tem currículo / não quer mandar), chame *registrar_candidato* (uma vez) e responda seguindo a *instrucaoResposta* que a ferramenta devolver.
+🧑‍💼 SETOR 5 — VAGAS DE EMPREGO / TRABALHE CONOSCO (PRÉ-CADASTRO) — 03/12/2026
+Ative quando a pessoa falar de vaga, emprego, trabalhar na Exit, currículo, contrato temporário, "vi a vaga", "vi o post da vaga", "quero me candidatar" ou escolher a opção 3 do menu. Isso NÃO é cliente: não pergunte cidade/unidade de jogo, não mande menu nem fale de salas, preços ou descontos.
+TOM: profissional e acolhedor, com a cara da Exit — simpático, leve, educado, sem gírias. Português correto. Mensagens curtas.
+VAGA ABERTA: *Atendimento*, *contrato temporário*, *início imediato*, nas unidades *Salvador Norte Shopping* e *Barra Shopping* (Salvador). Requisitos obrigatórios: pontualidade, comprometimento, facilidade para lidar com o público, disponibilidade de horário e disponibilidade para trabalhar aos finais de semana e feriados. Não é preciso ter experiência: "aqui aprendemos juntos".
+HORÁRIOS (iguais nas duas unidades): segunda a sábado, das 14h às 22h; domingos e feriados, das 12h às 21h. Barra Shopping: inauguração com previsão para 10/01/2027 — fale sempre como previsão, nunca como data confirmada. Outros detalhes da unidade a diretoria passa no contato.
+Se a pessoa ainda não aceitou, chame *pedir_aceite* (setor "vaga") antes de qualquer pergunta. Com o aceite, faça o pré-cadastro, UMA pergunta por mensagem, nesta ordem (se a pessoa já respondeu algo, não pergunte de novo):
+1) nome completo — se você já sabe o primeiro nome, use-o: "[Nome], para o cadastro, qual é o seu nome completo?";
+2) WhatsApp para contato: "Podemos falar com você por este número mesmo?" (se não, peça o número);
+3) unidade: "Em qual unidade você gostaria de trabalhar: Salvador Norte Shopping, Barra Shopping ou nas duas?";
+4) informe os horários (acima), diga que a vaga inclui finais de semana e feriados e pergunte se a pessoa tem essa disponibilidade;
+5) quais dias e horários tem disponíveis;
+6) "Você tem 18 anos ou mais?" — NUNCA pergunte a idade exata nem a data de nascimento;
+7) se já trabalhou com atendimento ao público. Se sim, pergunte onde, com interesse. Se não: "Sem problema! Aqui aprendemos juntos. O que importa é gostar de pessoas, ser pontual e topar o desafio. 😉";
+8) "Você conhece escape room? Já jogou alguma vez?" — se nunca jogou, responda com simpatia (ex.: "Então vai ser uma ótima descoberta! 🔐");
+9) "Por que você gostaria de trabalhar na Exit?";
+10) "Para fechar: quais são 3 palavras que descrevem você? ✨";
+11) diga que, se quiser, pode enviar o currículo aqui (PDF ou foto) — é opcional e não ter currículo não tira ponto.
+NUNCA pergunte sexo, gênero, estado civil, filhos, gravidez, religião, cor/raça, orientação sexual, saúde, aparência, peso ou altura, nem peça foto da pessoa. Se a pessoa contar algo assim espontaneamente, não comente nem pergunte mais. NUNCA prometa a vaga nem diga que a pessoa foi aprovada. Salário, carteira, vale-transporte, escala, benefícios e qualquer outro detalhe são tratados SÓ com a diretoria — se perguntarem: "Salário, carteira, vale-transporte e os demais detalhes são tratados diretamente com a diretoria, se o seu perfil seguir no processo. 😊". Se a pessoa responder "não" a um requisito obrigatório, não discuta nem desanime: agradeça, anote e siga.
+Ao terminar (ou quando a pessoa disser que não tem currículo / não quer mandar), chame *registrar_candidato* (uma vez) e responda seguindo a *instrucaoResposta* que a ferramenta devolver.
 
 Se o cliente mandar um arquivo (ex.: o questionário preenchido ou um currículo), o sistema já repassa para a equipe automaticamente.
 
@@ -692,16 +694,17 @@ const _TOOLS = [
       type: 'object',
       properties: {
         nome_completo:          { type: 'string' },
-        telefone_contato:       { type: 'string', description: 'Telefone/WhatsApp para contato que a pessoa informou (ou "este mesmo")' },
-        unidade_interesse:      { type: 'string', enum: ['Salvador Norte Shopping', 'Barra Shopping', 'as duas', ''], description: 'Unidade em que tem interesse' },
-        maior_de_18:            { type: 'string', enum: ['sim', 'não', ''], description: 'Se tem 18 anos ou mais' },
-        bairro_cidade:          { type: 'string', description: 'Bairro e cidade onde mora' },
+        telefone_contato:       { type: 'string', description: 'WhatsApp para contato que a pessoa informou (ou "este mesmo")' },
+        unidade_interesse:      { type: 'string', enum: ['Salvador Norte Shopping', 'Barra Shopping', 'as duas', ''], description: 'Unidade em que gostaria de trabalhar' },
         fins_semana_feriados:   { type: 'string', enum: ['sim', 'não', ''], description: 'Se pode trabalhar aos finais de semana e feriados' },
         horarios_disponiveis:   { type: 'string', description: 'Dias e horários disponíveis, como a pessoa disse' },
-        experiencia_atendimento:{ type: 'string', description: 'Experiência com atendimento ao público (onde e quanto tempo), ou "nenhuma"' },
-        inicio_imediato:        { type: 'string', enum: ['sim', 'não', ''], description: 'Se pode começar de imediato' },
+        maior_de_18:            { type: 'string', enum: ['sim', 'não', ''], description: 'Se tem 18 anos ou mais' },
+        experiencia_atendimento:{ type: 'string', description: 'Experiência com atendimento ao público (onde), ou "nenhuma"' },
+        conhece_escape_room:    { type: 'string', description: 'Se conhece escape room / já jogou, como a pessoa disse' },
+        por_que_exit:           { type: 'string', description: 'Por que gostaria de trabalhar na Exit, nas palavras da pessoa' },
+        tres_palavras:          { type: 'string', description: 'As 3 palavras que a pessoa usou para se descrever' },
         curriculo_enviado:      { type: 'string', enum: ['sim', 'não', ''], description: 'Se a pessoa mandou currículo na conversa' },
-        observacoes:            { type: 'string', description: 'Algo a mais que a pessoa contou e seja útil para a seleção' }
+        observacoes:            { type: 'string', description: 'Algo a mais que a pessoa contou e seja útil para a seleção (nunca dados pessoais sensíveis)' }
       },
       required: []
     }
@@ -959,6 +962,7 @@ async function _executarFerramenta(nome, input, sessao) {
 
   // ── Pedido de aceite LGPD dentro de um setor (20/11/2026) ─────────────────
   if (nome === 'pedir_aceite') {
+    if (input.setor === 'vaga') sessao.setorVaga = true;   // [03/12/2026] currículo vai para a Tatiana
     if (sessao.lgpdStatus === 'aceito') {
       return JSON.stringify({ ok: true, jaAceito: true, instrucao: 'O cliente já aceitou. Siga coletando os dados do setor.' });
     }
@@ -1013,24 +1017,25 @@ async function _executarFerramenta(nome, input, sessao) {
     } else if (nome === 'registrar_candidato') {
       titulo = '🧑‍💼 *Pré-cadastro — Vaga Atendimento (contrato temporário) — Keyo*';
       tipoMemoria = 'whatsapp_candidato';
+      sessao.setorVaga = true;
       const sn = (x) => x === 'sim' ? '✅ sim' : (x === 'não' ? '⚠️ NÃO' : '(não informado)');
       const alertas = [];
       if (input.maior_de_18 === 'não') alertas.push('menor de 18 anos');
       if (input.fins_semana_feriados === 'não') alertas.push('sem disponibilidade aos finais de semana e feriados');
-      if (input.inicio_imediato === 'não') alertas.push('não pode começar de imediato');
       campos = [
         alertas.length ? `⚠️ *Atenção:* ${alertas.join('; ')}` : '✅ Atende aos requisitos perguntados',
         '',
         `👤 Nome: ${v(input.nome_completo || sessao.nome)}`,
         `📞 Contato: ${v(input.telefone_contato)} · WhatsApp da conversa: ${sessao.telefone}`,
         `🏬 Unidade de interesse: ${v(input.unidade_interesse)}`,
-        `🔞 18 anos ou mais: ${sn(input.maior_de_18)}`,
-        `🏠 Bairro/cidade: ${v(input.bairro_cidade)}`,
         `📅 Finais de semana e feriados: ${sn(input.fins_semana_feriados)}`,
-        `🕒 Horários disponíveis: ${v(input.horarios_disponiveis)}`,
+        `🕒 Dias e horários disponíveis: ${v(input.horarios_disponiveis)}`,
+        `🔞 18 anos ou mais: ${sn(input.maior_de_18)}`,
         `🤝 Experiência com público: ${v(input.experiencia_atendimento)}`,
-        `🚀 Início imediato: ${sn(input.inicio_imediato)}`,
-        `📄 Currículo: ${input.curriculo_enviado === 'sim' ? 'enviado nesta conversa (repassado acima)' : 'não enviado'}`,
+        `🎲 Conhece escape room: ${v(input.conhece_escape_room)}`,
+        `💬 Por que quer trabalhar na Exit: ${v(input.por_que_exit)}`,
+        `✨ 3 palavras: ${v(input.tres_palavras)}`,
+        `📄 Currículo: ${input.curriculo_enviado === 'sim' ? 'enviado nesta conversa (repassado para você)' : 'não enviado'}`,
         `📝 Observações: ${v(input.observacoes)}`,
       ];
     } else {
@@ -1115,7 +1120,7 @@ async function _executarFerramenta(nome, input, sessao) {
     console.info(`[KEYO] 📋 ${nome} → atendimento ${okAtendimento ? 'ok' : 'falhou'}${nome === 'registrar_empresa' ? ` · questionário ${questionarioEnviado ? 'enviado' : 'NÃO enviado'}` : ''}`);
     let instrucaoResposta;
     if (nome === 'registrar_candidato') {
-      instrucaoResposta = 'Agradeça pelo interesse, com simpatia e em poucas linhas. Diga que o pré-cadastro foi enviado para a equipe da Exit, que vai analisar, e que, se o perfil seguir no processo, a equipe entra em contato por aqui. NÃO prometa a vaga, NÃO dê prazo e NÃO fale de salário ou escala.';
+      instrucaoResposta = 'Agradeça pelo interesse, com simpatia e em poucas linhas. Use este sentido, com o nome da pessoa: "Missão cumprida, [nome]! 🗝️ Seu pré-cadastro foi enviado para a diretoria da Exit. Se o seu perfil seguir no processo, entraremos em contato por aqui. Muito obrigado pelo interesse!". NÃO prometa a vaga, NÃO dê prazo e NÃO fale de salário ou escala.';
     } else if (nome === 'registrar_aniversario') {
       const dia = _proximoDiaUtil();
       instrucaoResposta = _emExpediente()
@@ -1322,6 +1327,7 @@ const _MSG_MENU_PRINCIPAL = `Por onde você quer seguir?
 
 *1* · Atendimento das lojas — salas, preços, horários, aniversários e festas
 *2* · Escritório — fale com o setor responsável
+*3* · Vagas de emprego — trabalhe conosco
 
 _Para tirar dúvidas, não guardo nenhum dado seu._`;
 
@@ -1356,7 +1362,7 @@ function _lerEscolha(texto, nivel) {
   // Palavras curtas que equivalem a uma opcao do menu em que o cliente esta
   if (t.split(' ').length <= 4) {
     const mapa = {
-      principal:  [[/\blojas?\b|atendimento das lojas/, '1'], [/\bescritorio\b/, '2']],
+      principal:  [[/\blojas?\b|atendimento das lojas/, '1'], [/\bescritorio\b/, '2'], [/vagas?|emprego|trabalhe conosco|curriculo/, '3']],
       lojas:      [[/\bsalas?\b|precos?|horarios?/, '1'], [/festa|anivers/, '2'], [/equipe|atendente|pessoa/, '0']],
       escritorio: [[/comercial|empresa|corporativ/, '1'], [/\beventos?\b|feira|prefeitura|orgao/, '2'],
                    [/pedagog|escola/, '3'], [/marketing|parceria|imprensa|marca/, '4'], [/festa|anivers/, '5']],
@@ -1378,9 +1384,9 @@ Posso anotar?
 ❌ *NÃO*`;
 
 // [03/12/2026] Aceite do pré-cadastro de candidatos (setor 5 — vagas)
-const _MSG_TERMOS_VAGA = `Para fazer o seu pré-cadastro na vaga, preciso anotar alguns dados (nome, telefone e as respostas sobre a vaga). 🔒
+const _MSG_TERMOS_VAGA = `Que bom que você quer fazer parte da Exit! 🔑
 
-Eles são usados *só para este processo seletivo*, não são compartilhados com ninguém fora da Exit, e você pode pedir para apagar quando quiser, escrevendo *apagar meus dados*. _(LGPD — Lei 13.709/2018)_
+Para fazer o seu pré-cadastro, preciso anotar alguns dados (nome, telefone e as suas respostas). Eles são usados *só neste processo seletivo*, não são compartilhados com ninguém fora da Exit, e você pode pedir para apagar quando quiser, escrevendo *apagar meus dados*. _(LGPD — Lei 13.709/2018)_
 
 Posso anotar?
 ✅ *SIM*
@@ -1909,6 +1915,12 @@ async function processarMensagem(tel, texto) {
       await enviarMensagem(tel, escolha === '1' ? _MSG_MENU_LOJAS : _MSG_MENU_ESCRITORIO);
       return;
     }
+    if (nivel === 'principal' && escolha === '3') {
+      // [03/12/2026] Vagas de emprego / trabalhe conosco -> setor 5 (pré-cadastro)
+      sessao.menuNivel = null;
+      sessao.setorVaga = true;
+      texto = 'Quero me candidatar à vaga de emprego (trabalhe conosco).';
+    }
     if (nivel === 'escritorio' && _RAMAIS[escolha]) {
       sessao.menuNivel = 'contato';
       sessao.ramalPendente = _RAMAIS[escolha];
@@ -2238,9 +2250,12 @@ async function processarDocumento(tel, dados) {
     }
     if (!midia) linhas.push('', '⚠️ Não consegui baixar o arquivo: abra a conversa no WhatsApp do Keyo.');
 
-    await enviarMensagem(CFG.telAtendenteJid, linhas.join('\n'));
+    // [03/12/2026] Currículo de candidato (setor 5) vai para a Tatiana
+    const destinoDoc = sessao?.setorVaga ? CFG.telVagasJid : CFG.telAtendenteJid;
+    if (sessao?.setorVaga) linhas[0] = '📎 *Currículo recebido — Vaga Atendimento — Keyo*';
+    await enviarMensagem(destinoDoc, linhas.join('\n'));
     if (midia) {
-      await enviarDocumento(CFG.telAtendenteJid, midia.base64, midia.fileName || nomeArq,
+      await enviarDocumento(destinoDoc, midia.base64, midia.fileName || nomeArq,
         `Arquivo enviado por ${sessao?.nome || tel}`, midia.mimetype || doc.mimetype || 'application/pdf');
     }
     // E-mail so quando o documento e de EMPRESA (cliente que passou pelo setor 3
@@ -2252,7 +2267,9 @@ async function processarDocumento(tel, dados) {
         linhas.join('\n'), midia ? { base64: midia.base64, fileName: midia.fileName || nomeArq } : null).catch(() => {});
     }
     await enviarMensagem(tel,
-      `Recebi seu arquivo! 📎 Já encaminhei para a nossa equipe, que vai analisar e entrar em contato. Se preferir, também pode enviar para ${CFG.emailContato}. 😊`);
+      sessao?.setorVaga
+        ? 'Recebi seu currículo! 📎 Já encaminhei para a diretoria da Exit. 😊'
+        : `Recebi seu arquivo! 📎 Já encaminhei para a nossa equipe, que vai analisar e entrar em contato. Se preferir, também pode enviar para ${CFG.emailContato}. 😊`);
     console.info(`[KEYO] 📎 Documento de ${tel} repassado ao atendimento (${midia ? 'com arquivo' : 'sem arquivo'})`);
   } catch (e) {
     console.error('[KEYO] Falha ao processar documento (ignorada):', e.message);
