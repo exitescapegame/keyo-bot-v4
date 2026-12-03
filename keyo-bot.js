@@ -478,7 +478,22 @@ Ao ter os dados, chame *registrar_empresa* (uma vez). Ela envia ao cliente o *Qu
 🤝 SETOR 4 — PARCERIAS E IMPRENSA
 Se o cliente ainda não aceitou, chame *pedir_aceite* (setor "parceria") antes de coletar. Colete: nome, empresa ou veículo, o assunto/proposta e um contato (e-mail ou telefone). Ao ter os dados, chame *registrar_parceria* (uma vez) e diga que a equipe vai retornar. Pode informar o e-mail ${CFG.emailContato}.
 
-Se o cliente mandar um arquivo (ex.: o questionário preenchido), o sistema já repassa para a equipe automaticamente.
+🧑‍💼 SETOR 5 — VAGAS DE EMPREGO (PRÉ-CADASTRO) — 03/12/2026
+Ative quando a pessoa falar de vaga, emprego, trabalhar na Exit, currículo, contrato temporário, "vi a vaga", "vi o post da vaga" ou "quero me candidatar". Isso NÃO é cliente: não pergunte cidade/unidade, não mande menu nem fale de salas, preços ou descontos.
+VAGA ABERTA: *Atendimento* na unidade Salvador Norte Shopping, *contrato temporário*, *início imediato*. Requisitos obrigatórios: pontualidade, comprometimento, facilidade para lidar com o público, disponibilidade de horário e disponibilidade aos finais de semana e feriados.
+Se a pessoa ainda não aceitou, chame *pedir_aceite* (setor "vaga") antes de coletar qualquer dado. Com o aceite, faça o pré-cadastro, UMA pergunta por vez, com simpatia e sem cara de formulário:
+1) nome completo;
+2) se tem 18 anos ou mais (pergunte só "Você tem 18 anos ou mais?" — NUNCA pergunte a idade exata nem a data de nascimento);
+3) bairro e cidade onde mora;
+4) se tem disponibilidade para trabalhar aos finais de semana e feriados;
+5) quais dias e horários tem disponíveis;
+6) se já trabalhou com atendimento ao público — onde e por quanto tempo (se nunca trabalhou, tudo bem, siga em frente);
+7) se pode começar de imediato;
+8) por último, diga que, se quiser, pode mandar o currículo (PDF ou foto) aqui mesmo — é opcional.
+NUNCA pergunte sexo, gênero, estado civil, filhos, gravidez, religião, cor/raça, orientação sexual, saúde, aparência, peso ou altura, nem peça foto da pessoa. NUNCA prometa a vaga nem diga que a pessoa foi aprovada. NUNCA fale salário, valor, carga horária, escala ou benefícios — se perguntarem, diga que a equipe passa esses detalhes se o perfil seguir no processo. Se a pessoa responder "não" a um requisito obrigatório, não discuta nem desanime: agradeça, anote e siga.
+Ao ter as respostas (ou quando a pessoa disser que não tem currículo / não quer mandar), chame *registrar_candidato* (uma vez) e responda seguindo a *instrucaoResposta* que a ferramenta devolver.
+
+Se o cliente mandar um arquivo (ex.: o questionário preenchido ou um currículo), o sistema já repassa para a equipe automaticamente.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━
 📋 RESERVAS
@@ -600,11 +615,11 @@ const _TOOLS = [
   // ── Setores (20/11/2026) ──────────────────────────────────────────────────
   {
     name: 'pedir_aceite',
-    description: 'Envia ao cliente o pedido de aceite para anotar dados (LGPD). Chame ANTES de coletar qualquer dado nos setores 2 (festas), 3 (empresas) ou 4 (parcerias), quando o cliente ainda não aceitou. Depois de chamar, não escreva mais nada: o sistema aguarda o SIM/NÃO.',
+    description: 'Envia ao cliente o pedido de aceite para anotar dados (LGPD). Chame ANTES de coletar qualquer dado nos setores 2 (festas), 3 (empresas), 4 (parcerias) ou 5 (vagas/pré-cadastro), quando o cliente ainda não aceitou. Depois de chamar, não escreva mais nada: o sistema aguarda o SIM/NÃO.',
     input_schema: {
       type: 'object',
       properties: {
-        setor: { type: 'string', enum: ['aniversario', 'empresa', 'parceria'], description: 'Setor que o cliente quer' }
+        setor: { type: 'string', enum: ['aniversario', 'empresa', 'parceria', 'vaga'], description: 'Setor que o cliente quer' }
       },
       required: ['setor']
     }
@@ -660,6 +675,26 @@ const _TOOLS = [
         assunto:          { type: 'string', description: 'O que a pessoa propõe ou precisa' },
         email:            { type: 'string' },
         telefone_contato: { type: 'string' }
+      },
+      required: []
+    }
+  },
+  // ── Vagas / pré-cadastro de candidatos (03/12/2026) ───────────────────────
+  {
+    name: 'registrar_candidato',
+    description: 'Setor 5 (Vagas — pré-cadastro para a vaga de Atendimento, contrato temporário, Salvador Norte Shopping). Chame UMA vez, ao terminar as perguntas do pré-cadastro. Envia o resumo ao atendimento. Preencha só com o que a pessoa disse; deixe vazio o que ela não informou.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        nome_completo:          { type: 'string' },
+        maior_de_18:            { type: 'string', enum: ['sim', 'não', ''], description: 'Se tem 18 anos ou mais' },
+        bairro_cidade:          { type: 'string', description: 'Bairro e cidade onde mora' },
+        fins_semana_feriados:   { type: 'string', enum: ['sim', 'não', ''], description: 'Se pode trabalhar aos finais de semana e feriados' },
+        horarios_disponiveis:   { type: 'string', description: 'Dias e horários disponíveis, como a pessoa disse' },
+        experiencia_atendimento:{ type: 'string', description: 'Experiência com atendimento ao público (onde e quanto tempo), ou "nenhuma"' },
+        inicio_imediato:        { type: 'string', enum: ['sim', 'não', ''], description: 'Se pode começar de imediato' },
+        curriculo_enviado:      { type: 'string', enum: ['sim', 'não', ''], description: 'Se a pessoa mandou currículo na conversa' },
+        observacoes:            { type: 'string', description: 'Algo a mais que a pessoa contou e seja útil para a seleção' }
       },
       required: []
     }
@@ -923,13 +958,13 @@ async function _executarFerramenta(nome, input, sessao) {
     sessao.setorPendente = input.setor || 'atendimento';
     sessao.lgpdStatus = 'aguardando';
     sessao._suprimirResposta = true;
-    await enviarMensagem(sessao.telefone, _MSG_TERMOS_SETOR);
+    await enviarMensagem(sessao.telefone, sessao.setorPendente === 'vaga' ? _MSG_TERMOS_VAGA : _MSG_TERMOS_SETOR);
     console.info(`[KEYO] 📋 Aceite pedido a ${sessao.telefone} (setor ${sessao.setorPendente})`);
     return JSON.stringify({ ok: true, instrucao: 'Pedido de aceite enviado ao cliente. Encerre esta resposta sem escrever nada.' });
   }
 
   // ── Setores: aniversário, empresa, parceria (20/11/2026) ──────────────────
-  if (nome === 'registrar_aniversario' || nome === 'registrar_empresa' || nome === 'registrar_parceria') {
+  if (nome === 'registrar_aniversario' || nome === 'registrar_empresa' || nome === 'registrar_parceria' || nome === 'registrar_candidato') {
     // TRAVA: sem aceite, nada e registrado nem enviado.
     if (sessao.lgpdStatus !== 'aceito') {
       return JSON.stringify({ ok: false, erro: 'precisa_aceite',
@@ -968,6 +1003,27 @@ async function _executarFerramenta(nome, input, sessao) {
         `✉️ E-mail: ${v(input.email)}`,
         `📞 Telefone: ${v(input.telefone_contato)}`,
       ];
+    } else if (nome === 'registrar_candidato') {
+      titulo = '🧑‍💼 *Pré-cadastro — Vaga Atendimento (contrato temporário) — Keyo*';
+      tipoMemoria = 'whatsapp_candidato';
+      const sn = (x) => x === 'sim' ? '✅ sim' : (x === 'não' ? '⚠️ NÃO' : '(não informado)');
+      const alertas = [];
+      if (input.maior_de_18 === 'não') alertas.push('menor de 18 anos');
+      if (input.fins_semana_feriados === 'não') alertas.push('sem disponibilidade aos finais de semana e feriados');
+      if (input.inicio_imediato === 'não') alertas.push('não pode começar de imediato');
+      campos = [
+        alertas.length ? `⚠️ *Atenção:* ${alertas.join('; ')}` : '✅ Atende aos requisitos perguntados',
+        '',
+        `👤 Nome: ${v(input.nome_completo || sessao.nome)}`,
+        `🔞 18 anos ou mais: ${sn(input.maior_de_18)}`,
+        `🏠 Bairro/cidade: ${v(input.bairro_cidade)}`,
+        `📅 Finais de semana e feriados: ${sn(input.fins_semana_feriados)}`,
+        `🕒 Horários disponíveis: ${v(input.horarios_disponiveis)}`,
+        `🤝 Experiência com público: ${v(input.experiencia_atendimento)}`,
+        `🚀 Início imediato: ${sn(input.inicio_imediato)}`,
+        `📄 Currículo: ${input.curriculo_enviado === 'sim' ? 'enviado nesta conversa (repassado acima)' : 'não enviado'}`,
+        `📝 Observações: ${v(input.observacoes)}`,
+      ];
     } else {
       titulo = '🤝 *Parceria / imprensa — Keyo*';
       tipoMemoria = 'whatsapp_parceria';
@@ -1005,7 +1061,7 @@ async function _executarFerramenta(nome, input, sessao) {
     try {
       _relGarantirDia();
       _rel.escalados++;
-      if (nome !== 'registrar_parceria') {
+      if (nome !== 'registrar_parceria' && nome !== 'registrar_candidato') {
         _rel.leads.push({
           responsavel: input.responsavel || sessao.nome || '',
           empresa_evento: nome === 'registrar_empresa' ? (input.empresa || 'empresa') : `Aniversário ${input.aniversariante || ''}`.trim(),
@@ -1042,7 +1098,9 @@ async function _executarFerramenta(nome, input, sessao) {
 
     console.info(`[KEYO] 📋 ${nome} → atendimento ${okAtendimento ? 'ok' : 'falhou'}${nome === 'registrar_empresa' ? ` · questionário ${questionarioEnviado ? 'enviado' : 'NÃO enviado'}` : ''}`);
     let instrucaoResposta;
-    if (nome === 'registrar_aniversario') {
+    if (nome === 'registrar_candidato') {
+      instrucaoResposta = 'Agradeça pelo interesse, com simpatia e em poucas linhas. Diga que o pré-cadastro foi enviado para a equipe da Exit, que vai analisar, e que, se o perfil seguir no processo, a equipe entra em contato por aqui. NÃO prometa a vaga, NÃO dê prazo e NÃO fale de salário ou escala.';
+    } else if (nome === 'registrar_aniversario') {
       const dia = _proximoDiaUtil();
       instrucaoResposta = _emExpediente()
         ? 'Agradeça com carinho, confirme que anotou tudo e diga que a coordenadora de festas vai entrar em contato por aqui o mais breve possível para tirar as dúvidas e montar a festa. Não dê prazo exato.'
@@ -1165,8 +1223,8 @@ async function _pensarEResponder(mensagemUsuario, sessao) {
     || _cache.unidades[0]?.id || '2';
   let systemPrompt = await _buildSystemPrompt(unidadeId, sessao.nome);
   systemPrompt += sessao.lgpdStatus === 'aceito'
-    ? '\n\n🔒 STATUS: o cliente JÁ aceitou anotar os dados. Pode coletar os dados dos setores 2, 3 e 4.'
-    : '\n\n🔒 STATUS: o cliente AINDA NÃO aceitou anotar dados. Para dúvidas, responda normalmente. Antes de coletar QUALQUER dado nos setores 2, 3 ou 4, chame *pedir_aceite* (e não escreva mais nada nessa resposta).';
+    ? '\n\n🔒 STATUS: o cliente JÁ aceitou anotar os dados. Pode coletar os dados dos setores 2, 3, 4 e 5.'
+    : '\n\n🔒 STATUS: o cliente AINDA NÃO aceitou anotar dados. Para dúvidas, responda normalmente. Antes de coletar QUALQUER dado nos setores 2, 3, 4 ou 5, chame *pedir_aceite* (e não escreva mais nada nessa resposta).';
   if (sessao.aguardaHumano) {
     systemPrompt += `
 
@@ -1298,6 +1356,15 @@ const _RAMAIS = { '1': 'empresa', '2': 'evento_publico', '3': 'escola', '4': 'pa
 const _MSG_TERMOS_SETOR = `Para a nossa equipe preparar o seu atendimento, preciso anotar alguns dados (nome, telefone e informações do evento). 🔒
 
 Eles são usados *só para esse contato*, não são compartilhados com ninguém, e você pode pedir para apagar quando quiser, escrevendo *apagar meus dados*. _(LGPD — Lei 13.709/2018)_
+
+Posso anotar?
+✅ *SIM*
+❌ *NÃO*`;
+
+// [03/12/2026] Aceite do pré-cadastro de candidatos (setor 5 — vagas)
+const _MSG_TERMOS_VAGA = `Para fazer o seu pré-cadastro na vaga, preciso anotar alguns dados (nome, telefone e as respostas sobre a vaga). 🔒
+
+Eles são usados *só para este processo seletivo*, não são compartilhados com ninguém fora da Exit, e você pode pedir para apagar quando quiser, escrevendo *apagar meus dados*. _(LGPD — Lei 13.709/2018)_
 
 Posso anotar?
 ✅ *SIM*
