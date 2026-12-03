@@ -1120,7 +1120,7 @@ async function _executarFerramenta(nome, input, sessao) {
     console.info(`[KEYO] 📋 ${nome} → atendimento ${okAtendimento ? 'ok' : 'falhou'}${nome === 'registrar_empresa' ? ` · questionário ${questionarioEnviado ? 'enviado' : 'NÃO enviado'}` : ''}`);
     let instrucaoResposta;
     if (nome === 'registrar_candidato') {
-      instrucaoResposta = 'Agradeça pelo interesse, com simpatia e em poucas linhas. Use este sentido, com o nome da pessoa: "Missão cumprida, [nome]! 🗝️ Seu pré-cadastro foi enviado para a diretoria da Exit. Se o seu perfil seguir no processo, entraremos em contato por aqui. Muito obrigado pelo interesse!". NÃO prometa a vaga, NÃO dê prazo e NÃO fale de salário ou escala.';
+      instrucaoResposta = 'Responda com exatamente este texto, só trocando [nome] pelo primeiro nome da pessoa: "Missão cumprida, [nome]! 🗝️ Muito obrigado por querer fazer parte da Exit. Seu pré-cadastro já está com a nossa diretoria. A gente sabe que bate aquela expectativa... aqui também! 😄 O mais breve possível, entraremos em contato por aqui. Até logo!". NÃO prometa a vaga, NÃO dê prazo e NÃO fale de salário ou escala.';
     } else if (nome === 'registrar_aniversario') {
       const dia = _proximoDiaUtil();
       instrucaoResposta = _emExpediente()
