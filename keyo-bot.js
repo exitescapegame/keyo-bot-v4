@@ -65,6 +65,8 @@ const CFG = {
 // Mesmo numero, so digitos — usado para enviar e para NAO tratar o atendente
 // como se fosse um cliente (senao a resposta dele vira uma nova conversa).
 CFG.telAtendenteJid = String(CFG.telAtendente).replace(/\D/g, '');
+// [03/12/2026] Pré-cadastro de candidatos (setor 5) vai para a Tatiana
+CFG.telVagasJid = String(process.env.TEL_VAGAS || '5579981314478').replace(/\D/g, '');
 
 if (!CFG.anthropicKey) console.error('[KEYO] ⚠️  ANTHROPIC_API_KEY não definida!');
 if (!CFG.evolutionUrl) console.error('[KEYO] ⚠️  EVOLUTION_URL não definida!');
@@ -480,16 +482,19 @@ Se o cliente ainda não aceitou, chame *pedir_aceite* (setor "parceria") antes d
 
 🧑‍💼 SETOR 5 — VAGAS DE EMPREGO (PRÉ-CADASTRO) — 03/12/2026
 Ative quando a pessoa falar de vaga, emprego, trabalhar na Exit, currículo, contrato temporário, "vi a vaga", "vi o post da vaga" ou "quero me candidatar". Isso NÃO é cliente: não pergunte cidade/unidade, não mande menu nem fale de salas, preços ou descontos.
-VAGA ABERTA: *Atendimento* na unidade Salvador Norte Shopping, *contrato temporário*, *início imediato*. Requisitos obrigatórios: pontualidade, comprometimento, facilidade para lidar com o público, disponibilidade de horário e disponibilidade aos finais de semana e feriados.
+VAGA ABERTA: *Atendimento*, *contrato temporário*, *início imediato*, para as unidades *Salvador Norte Shopping* e *Barra Shopping* (Salvador). Requisitos obrigatórios: pontualidade, comprometimento, facilidade para lidar com o público, disponibilidade de horário e disponibilidade para trabalhar aos finais de semana e feriados.
+HORÁRIOS QUE VOCÊ DEVE INFORMAR AO CANDIDATO: no Salvador Norte Shopping a loja funciona de segunda a sábado, das 14:00 às 22:00, e aos domingos e feriados, das 12:00 às 21:00 — e o trabalho inclui finais de semana e feriados. O Barra Shopping é uma unidade nova: os horários dela a equipe passa no contato (não invente).
 Se a pessoa ainda não aceitou, chame *pedir_aceite* (setor "vaga") antes de coletar qualquer dado. Com o aceite, faça o pré-cadastro, UMA pergunta por vez, com simpatia e sem cara de formulário:
 1) nome completo;
-2) se tem 18 anos ou mais (pergunte só "Você tem 18 anos ou mais?" — NUNCA pergunte a idade exata nem a data de nascimento);
-3) bairro e cidade onde mora;
-4) se tem disponibilidade para trabalhar aos finais de semana e feriados;
-5) quais dias e horários tem disponíveis;
-6) se já trabalhou com atendimento ao público — onde e por quanto tempo (se nunca trabalhou, tudo bem, siga em frente);
-7) se pode começar de imediato;
-8) por último, diga que, se quiser, pode mandar o currículo (PDF ou foto) aqui mesmo — é opcional.
+2) um número de telefone/WhatsApp para contato (pode ser este mesmo — se for, só confirme);
+3) qual unidade tem interesse: *Salvador Norte Shopping*, *Barra Shopping* ou as duas;
+4) se tem 18 anos ou mais (pergunte só "Você tem 18 anos ou mais?" — NUNCA pergunte a idade exata nem a data de nascimento);
+5) bairro e cidade onde mora;
+6) informe os horários da loja (acima) e que a vaga exige trabalhar aos finais de semana e feriados, e pergunte se tem essa disponibilidade;
+7) quais dias e horários tem disponíveis;
+8) se já trabalhou com atendimento ao público — onde e por quanto tempo (se nunca trabalhou, tudo bem, siga em frente);
+9) se pode começar de imediato;
+10) por último, diga que, se quiser, pode mandar o currículo (PDF ou foto) aqui mesmo — é opcional.
 NUNCA pergunte sexo, gênero, estado civil, filhos, gravidez, religião, cor/raça, orientação sexual, saúde, aparência, peso ou altura, nem peça foto da pessoa. NUNCA prometa a vaga nem diga que a pessoa foi aprovada. NUNCA fale salário, valor, carga horária, escala ou benefícios — se perguntarem, diga que a equipe passa esses detalhes se o perfil seguir no processo. Se a pessoa responder "não" a um requisito obrigatório, não discuta nem desanime: agradeça, anote e siga.
 Ao ter as respostas (ou quando a pessoa disser que não tem currículo / não quer mandar), chame *registrar_candidato* (uma vez) e responda seguindo a *instrucaoResposta* que a ferramenta devolver.
 
@@ -687,6 +692,8 @@ const _TOOLS = [
       type: 'object',
       properties: {
         nome_completo:          { type: 'string' },
+        telefone_contato:       { type: 'string', description: 'Telefone/WhatsApp para contato que a pessoa informou (ou "este mesmo")' },
+        unidade_interesse:      { type: 'string', enum: ['Salvador Norte Shopping', 'Barra Shopping', 'as duas', ''], description: 'Unidade em que tem interesse' },
         maior_de_18:            { type: 'string', enum: ['sim', 'não', ''], description: 'Se tem 18 anos ou mais' },
         bairro_cidade:          { type: 'string', description: 'Bairro e cidade onde mora' },
         fins_semana_feriados:   { type: 'string', enum: ['sim', 'não', ''], description: 'Se pode trabalhar aos finais de semana e feriados' },
@@ -1015,6 +1022,8 @@ async function _executarFerramenta(nome, input, sessao) {
         alertas.length ? `⚠️ *Atenção:* ${alertas.join('; ')}` : '✅ Atende aos requisitos perguntados',
         '',
         `👤 Nome: ${v(input.nome_completo || sessao.nome)}`,
+        `📞 Contato: ${v(input.telefone_contato)} · WhatsApp da conversa: ${sessao.telefone}`,
+        `🏬 Unidade de interesse: ${v(input.unidade_interesse)}`,
         `🔞 18 anos ou mais: ${sn(input.maior_de_18)}`,
         `🏠 Bairro/cidade: ${v(input.bairro_cidade)}`,
         `📅 Finais de semana e feriados: ${sn(input.fins_semana_feriados)}`,
@@ -1049,7 +1058,14 @@ async function _executarFerramenta(nome, input, sessao) {
       }
     }
 
-    const okAtendimento = await enviarMensagem(CFG.telAtendenteJid, linhas.join('\n'));
+    let okAtendimento;
+    if (nome === 'registrar_candidato') {
+      // [03/12/2026] Pré-cadastro de vagas vai para a Tatiana (decisão do Tiago); se falhar, vai para o atendimento
+      okAtendimento = await enviarMensagem(CFG.telVagasJid, linhas.join('\n'));
+      if (!okAtendimento) okAtendimento = await enviarMensagem(CFG.telAtendenteJid, linhas.join('\n'));
+    } else {
+      okAtendimento = await enviarMensagem(CFG.telAtendenteJid, linhas.join('\n'));
+    }
     sessao[chave] = true;
     // E-mail so para EMPRESAS (decisao do Tiago, 20/11/2026). Festas e parcerias: so WhatsApp.
     if (nome === 'registrar_empresa') {
