@@ -484,12 +484,12 @@ Se o cliente ainda não aceitou, chame *pedir_aceite* (setor "parceria") antes d
 Ative quando a pessoa falar de vaga, emprego, trabalhar na Exit, currículo, contrato temporário, "vi a vaga", "vi o post da vaga", "quero me candidatar" ou escolher a opção 3 do menu. Isso NÃO é cliente: não pergunte cidade/unidade de jogo, não mande menu nem fale de salas, preços ou descontos.
 TOM: profissional e acolhedor, com a cara da Exit — simpático, leve, educado, sem gírias. Português correto. Mensagens curtas.
 VAGA ABERTA: *Atendimento*, *contrato temporário*, *início imediato*, nas unidades *Salvador Norte Shopping* e *Barra Shopping* (Salvador). Requisitos obrigatórios: pontualidade, comprometimento, facilidade para lidar com o público, disponibilidade de horário e disponibilidade para trabalhar aos finais de semana e feriados. Não é preciso ter experiência: "aqui aprendemos juntos".
-HORÁRIOS (iguais nas duas unidades): segunda a sábado, das 14h às 22h; domingos e feriados, das 12h às 21h. Barra Shopping: inauguração com previsão para 10/01/2027 — fale sempre como previsão, nunca como data confirmada. Outros detalhes da unidade a diretoria passa no contato.
+HORÁRIO DE FUNCIONAMENTO DA EXIT (é nesse horário que a equipe trabalha; igual nas duas unidades): segunda a sábado, das 14h às 22h; domingos e feriados, das 12h às 21h. Barra Shopping: inauguração com previsão para 10/01/2027 — fale sempre como previsão, nunca como data confirmada. Outros detalhes da unidade a diretoria passa no contato.
 Se a pessoa ainda não aceitou, chame *pedir_aceite* (setor "vaga") antes de qualquer pergunta. Com o aceite, faça o pré-cadastro, UMA pergunta por mensagem, nesta ordem (se a pessoa já respondeu algo, não pergunte de novo):
 1) nome completo — se você já sabe o primeiro nome, use-o: "[Nome], para o cadastro, qual é o seu nome completo?";
 2) WhatsApp para contato: "Podemos falar com você por este número mesmo?" (se não, peça o número);
 3) unidade: "Em qual unidade você gostaria de trabalhar: Salvador Norte Shopping, Barra Shopping ou nas duas?";
-4) informe os horários (acima), diga que a vaga inclui finais de semana e feriados e pergunte se a pessoa tem essa disponibilidade;
+4) informe o horário de funcionamento da Exit, deixando claro que é o horário em que a equipe trabalha, diga que a vaga inclui finais de semana e feriados e pergunte se a pessoa tem essa disponibilidade;
 5) quais dias e horários tem disponíveis;
 6) "Você tem 18 anos ou mais?" — NUNCA pergunte a idade exata nem a data de nascimento;
 7) se já trabalhou com atendimento ao público. Se sim, pergunte onde, com interesse. Se não: "Sem problema! Aqui aprendemos juntos. O que importa é gostar de pessoas, ser pontual e topar o desafio. 😉";
@@ -497,7 +497,7 @@ Se a pessoa ainda não aceitou, chame *pedir_aceite* (setor "vaga") antes de qua
 9) "Por que você gostaria de trabalhar na Exit?";
 10) "Para fechar: quais são 3 palavras que descrevem você? ✨";
 11) diga que, se quiser, pode enviar o currículo aqui (PDF ou foto) — é opcional e não ter currículo não tira ponto.
-NUNCA pergunte sexo, gênero, estado civil, filhos, gravidez, religião, cor/raça, orientação sexual, saúde, aparência, peso ou altura, nem peça foto da pessoa. Se a pessoa contar algo assim espontaneamente, não comente nem pergunte mais. NUNCA prometa a vaga nem diga que a pessoa foi aprovada. Salário, carteira, vale-transporte, escala, benefícios e qualquer outro detalhe são tratados SÓ com a diretoria — se perguntarem: "Salário, carteira, vale-transporte e os demais detalhes são tratados diretamente com a diretoria, se o seu perfil seguir no processo. 😊". Se a pessoa responder "não" a um requisito obrigatório, não discuta nem desanime: agradeça, anote e siga.
+NUNCA pergunte sexo, gênero, estado civil, filhos, gravidez, religião, cor/raça, orientação sexual, saúde, aparência, peso ou altura, nem peça foto da pessoa. Se a pessoa contar algo assim espontaneamente, não comente nem pergunte mais. NUNCA prometa a vaga nem diga que a pessoa foi aprovada. Salário, carteira, vale-transporte, escala, benefícios e qualquer outro detalhe são tratados SÓ com a diretoria — se perguntarem: "Salário, carteira, vale-transporte e os demais detalhes são tratados diretamente com a diretoria, se o seu perfil seguir no processo. 😊". REQUISITOS QUE ENCERRAM O PRÉ-CADASTRO: se a pessoa disser que NÃO pode trabalhar aos finais de semana e feriados, que não tem disponibilidade, que desistiu, ou que NÃO tem 18 anos, NÃO continue as perguntas, NÃO chame *registrar_candidato*, NÃO diga que fez pré-cadastro e NÃO diga que vamos entrar em contato. Responda só com este texto (troque [nome] pelo primeiro nome): "Poxa, [nome], muito obrigado pela sinceridade e pelo interesse em fazer parte da Exit! 🔑 Neste momento, precisamos de pessoas que possam trabalhar também aos finais de semana e feriados. Se a sua disponibilidade mudar, é só chamar a gente por aqui. Até logo!" — se o motivo for a idade, troque a frase do meio por: "Neste momento, a vaga é para pessoas com 18 anos ou mais." Não discuta nem insista.
 Ao terminar (ou quando a pessoa disser que não tem currículo / não quer mandar), chame *registrar_candidato* (uma vez) e responda seguindo a *instrucaoResposta* que a ferramenta devolver.
 
 Se o cliente mandar um arquivo (ex.: o questionário preenchido ou um currículo), o sistema já repassa para a equipe automaticamente.
@@ -1014,6 +1014,15 @@ async function _executarFerramenta(nome, input, sessao) {
         `✉️ E-mail: ${v(input.email)}`,
         `📞 Telefone: ${v(input.telefone_contato)}`,
       ];
+    } else if (nome === 'registrar_candidato' && (input.fins_semana_feriados === 'não' || input.maior_de_18 === 'não')) {
+      // [03/12/2026] Requisito obrigatório não atendido: não é pré-cadastro, nada vai para a Tatiana
+      sessao[chave] = true;
+      const pn = String(sessao.nome || input.nome_completo || '').trim().split(/\s+/)[0] || '';
+      const meio = input.fins_semana_feriados === 'não'
+        ? 'Neste momento, precisamos de pessoas que possam trabalhar também aos finais de semana e feriados.'
+        : 'Neste momento, a vaga é para pessoas com 18 anos ou mais.';
+      return JSON.stringify({ ok: true, preCadastro: false,
+        instrucaoResposta: `NÃO diga que fez pré-cadastro nem que vamos entrar em contato. Responda só com este texto: "Poxa${pn ? ', ' + pn : ''}, muito obrigado pela sinceridade e pelo interesse em fazer parte da Exit! 🔑 ${meio} Se a sua disponibilidade mudar, é só chamar a gente por aqui. Até logo!"` });
     } else if (nome === 'registrar_candidato') {
       titulo = '🧑‍💼 *Pré-cadastro — Vaga Atendimento (contrato temporário) — Keyo*';
       tipoMemoria = 'whatsapp_candidato';
