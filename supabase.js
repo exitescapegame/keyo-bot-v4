@@ -140,6 +140,8 @@ async function criarOuAtualizarCliente(dados) {
 // ── LGPD — Exclusão de dados ─────────────────────────────────────────────────
 async function excluirDadosCliente(tel) {
   const telNorm = tel.replace(/\D/g, '');
+  // [03/12/2026] Apaga também a conversa salva para continuar após reinício
+  await sf('keyo_memoria', 'DELETE', null, `?tipo=eq.sessao_keyo&ref_id=eq.${telNorm}`).catch(() => {});
   const cliente = await buscarClientePorTel(telNorm);
   if (!cliente) return false;
 
@@ -172,6 +174,24 @@ async function salvarMemoria(tipo, refId, dados) {
   }], '?on_conflict=tipo,ref_id');
 }
 
+// [03/12/2026] Upsert de verdade (o POST simples dá 409 quando já existe)
+async function gravarMemoria(tipo, refId, dados) {
+  const res = await fetch(`${SUPA_URL}/rest/v1/keyo_memoria?on_conflict=tipo,ref_id`, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPA_KEY, 'Authorization': `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json',
+      'Prefer': 'resolution=merge-duplicates,return=minimal'
+    },
+    body: JSON.stringify([{ tipo, ref_id: String(refId), dados, criado_em: new Date().toISOString() }])
+  });
+  if (!res.ok) throw new Error(`Supabase upsert keyo_memoria: ${res.status} — ${await res.text()}`);
+  return true;
+}
+
+async function apagarMemoria(tipo, refId) {
+  return sf('keyo_memoria', 'DELETE', null, `?tipo=eq.${tipo}&ref_id=eq.${encodeURIComponent(String(refId))}`);
+}
+
 async function buscarMemoria(tipo, refId) {
   const rows = await sf('keyo_memoria', 'GET', null,
     `?tipo=eq.${tipo}&ref_id=eq.${encodeURIComponent(refId)}&select=dados&limit=1`);
@@ -190,6 +210,8 @@ async function registrarAuditoria(acao, descricao, ator = 'KEYO-BOT') {
 
 module.exports = {
   supabase: {
+    gravarMemoria,
+    apagarMemoria,
     carregarUnidades,
     carregarSalas,
     carregarFeriados,

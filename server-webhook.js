@@ -71,13 +71,16 @@ const server = http.createServer(async (req, res) => {
         const msg = event.data.message;
         const userText = msg.conversation || 
                          msg.extendedTextMessage?.text || 
+                         msg.imageMessage?.caption ||   // [03/12/2026] imagem com legenda (ex.: print do anúncio + "vim por este anúncio")
+                         msg.documentMessage?.caption || msg.documentWithCaptionMessage?.message?.documentMessage?.caption || 
                          msg.buttonsResponseMessage?.selectedButtonId || 
                          msg.listResponseMessage?.singleSelectReply?.selectedRowId || '';
 
         // [20/11/2026] Documento do cliente (ex.: questionario preenchido):
         // repassa ao atendimento. Aditivo: texto continua no fluxo de sempre.
         const ehDocumento = !!(msg.documentMessage || msg.documentWithCaptionMessage);
-        if (remoteJid && ehDocumento && !userText.trim()) {
+        const ehImagem = !!msg.imageMessage;   // [03/12/2026] foto sem legenda (ex.: currículo em foto) segue como arquivo
+        if (remoteJid && (ehDocumento || ehImagem) && !userText.trim()) {
           const telDoc = remoteJid.split('@')[0];
           console.log(`📎 [${telDoc}] documento recebido`);
           res.writeHead(200);

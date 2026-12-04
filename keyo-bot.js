@@ -1656,8 +1656,48 @@ function _ehRecusa(texto) {
   return ['NAO', 'NÃO', 'N', 'NO', 'RECUSO', 'NAO ACEITO'].some(p => t === p || t.startsWith(p));
 }
 
+// ── [03/12/2026] Conversa salva no banco para sobreviver a reinícios ───────────
+// Só guarda conversas de quem JÁ ACEITOU a LGPD (dúvidas sem aceite: nada é gravado).
+const _SESSAO_TTL_MS = 6 * 60 * 60 * 1000;
+const _CAMPOS_SESSAO = ['telefone','historico','ts','aguardaHumano','aguardaHumanoDesde','unidadeId','nome','nomeStatus',
+  'lgpdStatus','menuNivel','setorPendente','ramalPendente','contatoRepetido','questionarioSetor','setorVaga',
+  'coordenadorChamado','humanoAtivo','humanoUltimaMsg','videoComoFuncionaEnviado','perguntaPendente'];
+async function _salvarSessao(tel) {
+  try {
+    const s = _sessoes[tel];
+    if (!s) return;
+    if (s.lgpdStatus !== 'aceito') {
+      if (s._sessaoSalva) { s._sessaoSalva = false; await supabase.apagarMemoria('sessao_keyo', tel).catch(() => {}); }
+      return;
+    }
+    const dados = {};
+    for (const k of _CAMPOS_SESSAO) if (s[k] !== undefined) dados[k] = s[k];
+    for (const k of Object.keys(s)) if (k.startsWith('_registrado_')) dados[k] = s[k];
+    dados.historico = (s.historico || []).slice(-40);
+    dados.salvoEm = Date.now();
+    await supabase.gravarMemoria('sessao_keyo', tel, dados);
+    s._sessaoSalva = true;
+  } catch (e) { console.warn('[KEYO] Não salvou a conversa (segue normal):', e.message); }
+}
+async function _restaurarSessao(tel) {
+  if (_sessoes[tel]) return false;
+  try {
+    const d = await supabase.buscarMemoria('sessao_keyo', tel);
+    if (!d || !d.salvoEm || Date.now() - d.salvoEm > _SESSAO_TTL_MS || d.lgpdStatus !== 'aceito') return false;
+    _sessoes[tel] = { ...d, telefone: tel, historico: Array.isArray(d.historico) ? d.historico : [], _sessaoSalva: true };
+    console.info(`[KEYO] ♻️  Conversa de ${tel} restaurada após reinício (${_sessoes[tel].historico.length} mensagens)`);
+    return true;
+  } catch (e) { console.warn('[KEYO] Não restaurou a conversa:', e.message); return false; }
+}
+
 // ── Processamento de mensagem recebida ────────────────────────────────────────
 async function processarMensagem(tel, texto) {
+  await _restaurarSessao(tel);
+  try { return await _processarMensagemInterno(tel, texto); }
+  finally { await _salvarSessao(tel); }
+}
+
+async function _processarMensagemInterno(tel, texto) {
   // Rate-limit
   const agora = Date.now();
   if (!_rateLimit[tel]) _rateLimit[tel] = [];
@@ -2120,15 +2160,26 @@ async function enviarDocumento(tel, base64, fileName, caption, mimetype = 'appli
   try {
     const numero = tel.includes('@') ? tel : `${tel}@s.whatsapp.net`;
     _marcarEnvioBot(numero, caption || fileName);   // [20/11/2026]
-    const resp = await fetch(`${CFG.evolutionUrl}/message/sendMedia/${CFG.instanceName}`, {
+    const enviar = (num) => fetch(`${CFG.evolutionUrl}/message/sendMedia/${CFG.instanceName}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'apikey': CFG.evolutionKey },
-      body: JSON.stringify({ number: numero, mediatype: 'document', mimetype,
+      body: JSON.stringify({ number: num, mediatype: 'document', mimetype,
                              media: base64, fileName, caption: caption || '' })
     });
+    let resp = await enviar(numero);
     if (!resp.ok) {
-      console.error('[KEYO] Erro Evolution API (documento):', await resp.text());
-      return false;
+      const erro = await resp.text();
+      // [03/12/2026] Números antigos no WhatsApp ficam sem o 9 (ex.: 55 79 8852-1010): tenta de novo sem o 9
+      const m = String(numero).match(/^55(\d{2})9(\d{8})@/);
+      if (/"exists":false/.test(erro) && m) {
+        const alt = `55${m[1]}${m[2]}@s.whatsapp.net`;
+        console.warn(`[KEYO] Documento: ${numero} não existe no WhatsApp, tentando ${alt}`);
+        resp = await enviar(alt);
+        if (!resp.ok) { console.error('[KEYO] Erro Evolution API (documento):', await resp.text()); return false; }
+      } else {
+        console.error('[KEYO] Erro Evolution API (documento):', erro);
+        return false;
+      }
     }
     await _marcarIdBot(resp);
     return true;
@@ -2235,12 +2286,19 @@ async function enviarVideo(tel, base64, fileName, caption) {
 // Repassa o arquivo ao atendimento junto com os dados da conversa e confirma
 // ao cliente. Nunca lanca erro para cima.
 async function processarDocumento(tel, dados) {
+  await _restaurarSessao(tel);
+  try { return await _processarDocumentoInterno(tel, dados); }
+  finally { await _salvarSessao(tel); }
+}
+
+async function _processarDocumentoInterno(tel, dados) {
   try {
     if (String(tel).replace(/\D/g, '') === CFG.telAtendenteJid) return;
     const sessao  = _sessoes[tel];
     const msg     = dados?.message || {};
-    const doc     = msg.documentMessage || msg.documentWithCaptionMessage?.message?.documentMessage || {};
-    const nomeArq = doc.fileName || 'documento-cliente.pdf';
+    const img     = msg.imageMessage || null;   // [03/12/2026] foto (ex.: currículo fotografado)
+    const doc     = msg.documentMessage || msg.documentWithCaptionMessage?.message?.documentMessage || img || {};
+    const nomeArq = doc.fileName || (img ? 'imagem-cliente.jpg' : 'documento-cliente.pdf');
     const legenda = doc.caption || '';
     const midia   = await baixarMidia(dados?.key?.id);
 
