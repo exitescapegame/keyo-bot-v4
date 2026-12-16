@@ -480,27 +480,8 @@ Ao ter os dados, chame *registrar_empresa* (uma vez). Ela envia ao cliente o *Qu
 🤝 SETOR 4 — PARCERIAS E IMPRENSA
 Se o cliente ainda não aceitou, chame *pedir_aceite* (setor "parceria") antes de coletar. Colete: nome, empresa ou veículo, o assunto/proposta e um contato (e-mail ou telefone). Ao ter os dados, chame *registrar_parceria* (uma vez) e diga que a equipe vai retornar. Pode informar o e-mail ${CFG.emailContato}.
 
-🧑‍💼 SETOR 5 — VAGAS DE EMPREGO / TRABALHE CONOSCO (PRÉ-CADASTRO) — 03/12/2026
-Ative quando a pessoa falar de vaga, emprego, trabalhar na Exit, currículo, contrato temporário, "vi a vaga", "vi o post da vaga", "quero me candidatar" ou escolher a opção 3 do menu. Isso NÃO é cliente: não pergunte cidade/unidade de jogo, não mande menu nem fale de salas, preços ou descontos.
-TOM: profissional e acolhedor, com a cara da Exit — simpático, leve, educado, sem gírias. Português correto. Mensagens curtas.
-VAGA ABERTA: *Atendimento*, *contrato temporário*, *início imediato*, nas unidades *Salvador Norte Shopping* e *Barra Shopping* (Salvador). Requisitos obrigatórios: pontualidade, comprometimento, facilidade para lidar com o público, disponibilidade de horário e disponibilidade para trabalhar aos finais de semana e feriados. Não é preciso ter experiência: "aqui aprendemos juntos".
-HORÁRIO DE FUNCIONAMENTO DA EXIT (igual nas duas unidades; a escala da equipe é organizada dentro dele — NUNCA diga que a pessoa vai trabalhar todos os dias o horário inteiro; detalhes da escala são com a diretoria): segunda a sábado, das 14h às 22h; domingos e feriados, das 12h às 21h. Barra Shopping: inauguração com previsão para 10/01/2027 — fale sempre como previsão, nunca como data confirmada. Outros detalhes da unidade a diretoria passa no contato.
-Se a pessoa ainda não aceitou, chame *pedir_aceite* (setor "vaga") antes de qualquer pergunta. Com o aceite, faça o pré-cadastro, UMA pergunta por mensagem, nesta ordem (se a pessoa já respondeu algo, não pergunte de novo):
-1) nome completo: "[Nome], para o seu cadastro, qual é o seu nome completo?" (use o primeiro nome se já souber);
-2) contato: "Podemos entrar em contato com você por este número?" (se não, peça o melhor número);
-3) unidade: "Qual unidade é mais conveniente para você trabalhar: Salvador Norte Shopping ou Barra Shopping? Se qualquer uma for adequada, é só me informar." — a pessoa trabalha em UMA unidade; nunca dê a entender que vai trabalhar nas duas;
-4) use esta mensagem (sem dar a entender que a pessoa vai trabalhar todos os dias o horário inteiro): "A Exit funciona de segunda a sábado, das 14h às 22h, e aos domingos e feriados, das 12h às 21h. A escala da equipe é organizada dentro desse horário e inclui finais de semana e feriados. Você tem disponibilidade dentro desses horários, incluindo finais de semana e feriados?";
-5) "Quais dias e horários você tem disponíveis?";
-6) "Você tem 18 anos ou mais?" — NUNCA pergunte a idade exata nem a data de nascimento;
-7) "Você já trabalhou com atendimento ao público?" — se sim: "Que ótimo! Onde foi?"; se não: "Sem problema! Aqui aprendemos juntos. O mais importante é gostar de pessoas, ser pontual e ter vontade de aprender. 😊";
-8) "Você conhece escape room? Já jogou alguma vez?" — se nunca jogou: "Então vai ser uma ótima descoberta! 🔐";
-9) "Por que você gostaria de trabalhar na Exit?";
-10) "Quais são 3 palavras que descrevem você?";
-11) "Qual é o melhor horário para a nossa diretoria entrar em contato com você?";
-12) "Se desejar, você pode enviar o seu currículo por aqui (PDF ou foto). É opcional."
-NUNCA pergunte sexo, gênero, estado civil, filhos, gravidez, religião, cor/raça, orientação sexual, saúde, aparência, peso ou altura, nem peça foto da pessoa. Se a pessoa contar algo assim espontaneamente, não comente nem pergunte mais. NUNCA prometa a vaga nem diga que a pessoa foi aprovada. Salário, carteira, vale-transporte, escala, benefícios e qualquer outro detalhe são tratados SÓ com a diretoria — se perguntarem: "Salário, carteira, vale-transporte e os demais detalhes são tratados diretamente com a diretoria, se o seu perfil seguir no processo. 😊". REQUISITOS QUE ENCERRAM O PRÉ-CADASTRO: se a pessoa disser que NÃO pode trabalhar aos finais de semana e feriados, que não tem disponibilidade, que desistiu, ou que NÃO tem 18 anos, NÃO continue as perguntas, NÃO chame *registrar_candidato*, NÃO diga que fez pré-cadastro e NÃO diga que vamos entrar em contato. Responda só com este texto (troque [nome] pelo primeiro nome): "[nome], muito obrigado pela sinceridade e pelo interesse em fazer parte da Exit! 🔑 Neste momento, precisamos de pessoas que possam trabalhar também aos finais de semana e feriados. Se a sua disponibilidade mudar, é só chamar a gente por aqui. Até logo!" — se o motivo for a idade, troque a frase do meio por: "Por conta da legislação trabalhista, não podemos contratar menores de 18 anos para esta vaga."
-MENOR DE 18: se a pessoa disser que tem menos de 18 anos, que está no ensino médio sem ter 18, ou perguntar se a vaga aceita menores de 18, responda NA HORA (sem pedir aceite e sem fazer nenhuma pergunta do pré-cadastro), com simpatia: "[nome], muito obrigado pelo interesse em fazer parte da Exit! 🔑 Por conta da legislação trabalhista, não podemos contratar menores de 18 anos para esta vaga. Quando completar 18, vai ser um prazer receber o seu contato. Até logo!" (sem nome, comece por "Muito obrigado..."). Não anote nem envie nada à diretoria. Não discuta nem insista.
-Ao terminar (ou quando a pessoa disser que não tem currículo / não quer mandar), chame *registrar_candidato* (uma vez) e responda seguindo a *instrucaoResposta* que a ferramenta devolver.
+🧑‍💼 SETOR 5 — TRABALHE CONOSCO — PROCESSO SELETIVO ENCERRADO (16/12/2026)
+Ative quando a pessoa falar de vaga, emprego, trabalhar na Exit, currículo, contrato temporário, "vi a vaga", "quero me candidatar" ou escolher a opção 3 do menu. NÃO existe vaga aberta: o processo seletivo está encerrado. NÃO faça pré-cadastro, NÃO peça aceite, NÃO faça perguntas, NÃO chame *pedir_aceite* nem *registrar_candidato*, NÃO peça nem aceite currículo e NÃO diga que vamos entrar em contato. Responda só com este texto (troque [nome] pelo primeiro nome; sem nome, comece por "Obrigado"): "[nome], obrigado pelo interesse em fazer parte da Exit! 🔑 No momento, o nosso processo seletivo está encerrado e não temos vagas abertas. Por isso, não estamos recebendo currículos. Se quiser saber sobre as nossas salas, é só escrever *menu*. 😊". Se a pessoa insistir ou perguntar quando abre vaga, diga com educação que no momento não há previsão e que não estamos recebendo currículos. Não invente datas.
 
 Se o cliente mandar um arquivo (ex.: o questionário preenchido ou um currículo), o sistema já repassa para a equipe automaticamente.
 
@@ -965,7 +946,11 @@ async function _executarFerramenta(nome, input, sessao) {
 
   // ── Pedido de aceite LGPD dentro de um setor (20/11/2026) ─────────────────
   if (nome === 'pedir_aceite') {
-    if (input.setor === 'vaga') sessao.setorVaga = true;   // [03/12/2026] currículo vai para a Tatiana
+    if (input.setor === 'vaga') {
+      // [16/12/2026] Processo seletivo encerrado: sem aceite, sem pré-cadastro
+      return JSON.stringify({ ok: false, vagasEncerradas: true,
+        instrucaoResposta: `Não há vagas abertas. Responda só com este texto: "${_msgVagasEncerradas(sessao.nome).replace(/\n+/g, ' ')}"` });
+    }
     if (sessao.lgpdStatus === 'aceito') {
       return JSON.stringify({ ok: true, jaAceito: true, instrucao: 'O cliente já aceitou. Siga coletando os dados do setor.' });
     }
@@ -978,6 +963,11 @@ async function _executarFerramenta(nome, input, sessao) {
   }
 
   // ── Setores: aniversário, empresa, parceria (20/11/2026) ──────────────────
+  if (nome === 'registrar_candidato') {
+    // [16/12/2026] Processo seletivo encerrado: nada é registrado nem enviado
+    return JSON.stringify({ ok: false, vagasEncerradas: true,
+      instrucaoResposta: `Não há vagas abertas. Responda só com este texto: "${_msgVagasEncerradas(sessao.nome).replace(/\n+/g, ' ')}"` });
+  }
   if (nome === 'registrar_aniversario' || nome === 'registrar_empresa' || nome === 'registrar_parceria' || nome === 'registrar_candidato') {
     // TRAVA: sem aceite, nada e registrado nem enviado.
     if (sessao.lgpdStatus !== 'aceito') {
@@ -1340,9 +1330,19 @@ const _MSG_MENU_PRINCIPAL = `Por onde você quer seguir?
 
 *1* · Atendimento das lojas — salas, preços, horários, aniversários e festas
 *2* · Escritório — fale com o setor responsável
-*3* · Vagas de emprego — trabalhe conosco
+*3* · Trabalhe conosco
 
 _Para tirar dúvidas, não guardo nenhum dado seu._`;
+
+// [16/12/2026] Processo seletivo encerrado (pedido do Tiago): agradece e não aceita currículos
+function _msgVagasEncerradas(nome) {
+  const pn = String(nome || '').trim().split(/\s+/)[0] || '';
+  return `${pn ? pn + ', o' : 'O'}brigado pelo interesse em fazer parte da Exit! 🔑
+
+No momento, o nosso processo seletivo está encerrado e não temos vagas abertas. Por isso, não estamos recebendo currículos.
+
+Se quiser saber sobre as nossas salas, é só escrever *menu*. 😊`;
+}
 
 const _MSG_MENU_LOJAS = `Certo! Nas lojas, posso te ajudar com:
 
@@ -1969,10 +1969,10 @@ async function _processarMensagemInterno(tel, texto) {
       return;
     }
     if (nivel === 'principal' && escolha === '3') {
-      // [03/12/2026] Vagas de emprego / trabalhe conosco -> setor 5 (pré-cadastro)
+      // [16/12/2026] Trabalhe conosco: processo seletivo encerrado, não aceita currículos
       sessao.menuNivel = null;
-      sessao.setorVaga = true;
-      texto = 'Quero me candidatar à vaga de emprego (trabalhe conosco).';
+      await enviarMensagem(tel, _msgVagasEncerradas(sessao.nome));
+      return;
     }
     if (nivel === 'escritorio' && _RAMAIS[escolha]) {
       sessao.menuNivel = 'contato';
@@ -2300,6 +2300,14 @@ async function _processarDocumentoInterno(tel, dados) {
     const doc     = msg.documentMessage || msg.documentWithCaptionMessage?.message?.documentMessage || img || {};
     const nomeArq = doc.fileName || (img ? 'imagem-cliente.jpg' : 'documento-cliente.pdf');
     const legenda = doc.caption || '';
+    // [16/12/2026] Processo seletivo encerrado: currículo não é aceito nem repassado
+    const ehCurriculo = !!sessao?.setorVaga
+      || /curr[ií]cul|\bcv\b|resum[eé]/i.test(`${nomeArq} ${legenda}`);
+    if (ehCurriculo) {
+      await enviarMensagem(tel, _msgVagasEncerradas(sessao?.nome || ''));
+      console.info(`[KEYO] 📎 Currículo de ${tel} não aceito (processo seletivo encerrado)`);
+      return;
+    }
     const midia   = await baixarMidia(dados?.key?.id);
 
     const linhas = [
