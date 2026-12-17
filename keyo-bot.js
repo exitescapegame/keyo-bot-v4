@@ -481,9 +481,9 @@ Ao ter os dados, chame *registrar_empresa* (uma vez). Ela envia ao cliente o *Qu
 Se o cliente ainda não aceitou, chame *pedir_aceite* (setor "parceria") antes de coletar. Colete: nome, empresa ou veículo, o assunto/proposta e um contato (e-mail ou telefone). Ao ter os dados, chame *registrar_parceria* (uma vez) e diga que a equipe vai retornar. Pode informar o e-mail ${CFG.emailContato}.
 
 🧑‍💼 SETOR 5 — TRABALHE CONOSCO — PROCESSO SELETIVO ENCERRADO (16/12/2026)
-Ative quando a pessoa falar de vaga, emprego, trabalhar na Exit, currículo, contrato temporário, "vi a vaga", "quero me candidatar" ou escolher a opção 3 do menu. NÃO existe vaga aberta: o processo seletivo está encerrado. NÃO faça pré-cadastro, NÃO peça aceite, NÃO faça perguntas, NÃO chame *pedir_aceite* nem *registrar_candidato*, NÃO peça nem aceite currículo e NÃO diga que vamos entrar em contato. Responda só com este texto (troque [nome] pelo primeiro nome; sem nome, comece por "Obrigado"): "[nome], obrigado pelo interesse em fazer parte da Exit! 🔑 No momento, o nosso processo seletivo está encerrado e não temos vagas abertas. Por isso, não estamos recebendo currículos. Se quiser saber sobre as nossas salas, é só escrever *menu*. 😊". Se a pessoa insistir ou perguntar quando abre vaga, diga com educação que no momento não há previsão e que não estamos recebendo currículos. Não invente datas.
+Ative quando a pessoa falar de vaga, emprego, trabalhar na Exit, currículo, contrato temporário, "vi a vaga", "quero me candidatar" ou escolher a opção 3 do menu. NÃO existe vaga aberta: o processo seletivo está encerrado. NÃO faça pré-cadastro, NÃO peça aceite, NÃO faça perguntas, NÃO chame *pedir_aceite* nem *registrar_candidato*, NÃO peça nem aceite currículo e NÃO diga que vamos entrar em contato. Responda só com este texto (troque [nome] pelo primeiro nome; sem nome, comece por "Obrigado"): "[nome], obrigado pelo interesse em fazer parte da Exit! 🔑 No momento, o nosso processo seletivo está encerrado e não temos vagas abertas. Por isso, não estamos recebendo currículos, nem por aqui nem por e-mail. Se quiser saber sobre as nossas salas, é só escrever *menu*. 😊". Se a pessoa insistir ou perguntar quando abre vaga, diga com educação que no momento não há previsão e que não estamos recebendo currículos, nem por aqui nem por e-mail. NUNCA passe e-mail para envio de currículo. Não invente datas.
 
-Se o cliente mandar um arquivo (ex.: o questionário preenchido ou um currículo), o sistema já repassa para a equipe automaticamente.
+Se o cliente mandar um arquivo (ex.: o questionário preenchido), o sistema já repassa para a equipe automaticamente. Currículo NÃO é repassado (processo seletivo encerrado).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━
 📋 RESERVAS
@@ -1334,12 +1334,19 @@ const _MSG_MENU_PRINCIPAL = `Por onde você quer seguir?
 
 _Para tirar dúvidas, não guardo nenhum dado seu._`;
 
+// [16/12/2026] Detecta assunto de vaga/currículo (tolera erros de digitação:
+// "curriculo", "curículo", "conriculo", "curriculum"...)
+function _pareceVaga(txt) {
+  const t = String(txt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return /ricul|\bcv\b|\bresume\b|\bvagas?\b|emprego|candidat|trabalhe conosco|trabalhar (na|com voces|aqui)/.test(t);
+}
+
 // [16/12/2026] Processo seletivo encerrado (pedido do Tiago): agradece e não aceita currículos
 function _msgVagasEncerradas(nome) {
   const pn = String(nome || '').trim().split(/\s+/)[0] || '';
   return `${pn ? pn + ', o' : 'O'}brigado pelo interesse em fazer parte da Exit! 🔑
 
-No momento, o nosso processo seletivo está encerrado e não temos vagas abertas. Por isso, não estamos recebendo currículos.
+No momento, o nosso processo seletivo está encerrado e não temos vagas abertas. Por isso, não estamos recebendo currículos, nem por aqui nem por e-mail.
 
 Se quiser saber sobre as nossas salas, é só escrever *menu*. 😊`;
 }
@@ -1739,6 +1746,9 @@ async function _processarMensagemInterno(tel, texto) {
   }
   const sessao = _sessoes[tel];
   sessao.ts = agora;
+  // [16/12/2026] Conversa sobre vaga/currículo: marca a sessão para que
+  // nenhum arquivo mandado depois seja repassado (processo seletivo encerrado)
+  if (_pareceVaga(texto)) sessao.setorVaga = true;
 
   // ── TRAVA ANTI-LOOP ──────────────────────────────────────────────────────
   // O atendente recebe avisos do bot. Se ele responder, NAO pode virar cliente.
@@ -2302,7 +2312,7 @@ async function _processarDocumentoInterno(tel, dados) {
     const legenda = doc.caption || '';
     // [16/12/2026] Processo seletivo encerrado: currículo não é aceito nem repassado
     const ehCurriculo = !!sessao?.setorVaga
-      || /curr[ií]cul|\bcv\b|resum[eé]/i.test(`${nomeArq} ${legenda}`);
+      || _pareceVaga(`${nomeArq} ${legenda} ${sessao?.nome || ''} ${dados?.pushName || ''}`);
     if (ehCurriculo) {
       await enviarMensagem(tel, _msgVagasEncerradas(sessao?.nome || ''));
       console.info(`[KEYO] 📎 Currículo de ${tel} não aceito (processo seletivo encerrado)`);
